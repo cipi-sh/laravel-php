@@ -37,9 +37,9 @@ This repository is one of eight editions of the **same application**: the same p
 - **Public blog** — the home page with published posts (9 per page), and a page for each post at `/posts/{slug}`.
 - **Admin area** at `/admin/posts` — sign in, see how many posts are published and how many are drafts, create, edit, publish, unpublish and delete posts. Drafts are never public.
 - **The runtime on screen** — the footer of every page and the *Runtime* card of the admin say what is serving the request: Laravel and PHP versions, PHP-FPM, whether the JIT is on.
-- **Stack** — Laravel 13 on PHP 8.3+ with PHP-FPM, [Inertia](https://inertiajs.com) v3 + React 19 + TypeScript, Tailwind CSS v4 with [shadcn/ui](https://ui.shadcn.com) components, MariaDB.
+- **Stack** — Laravel 13 on PHP 8.6 with PHP-FPM, [Inertia](https://inertiajs.com) v3 + React 19 + TypeScript, Tailwind CSS v4 with [shadcn/ui](https://ui.shadcn.com) components, MariaDB.
 - **Tests** — feature tests in `tests/Feature` (PHPUnit), run against MariaDB in CI.
-- **Server settings in Git** — [`cipi.yml`](cipi.yml): PHP settings, the queue worker, the scheduler, the asset build.
+- **Server settings in Git** — [`cipi.yml`](cipi.yml): the PHP version and its settings, the queue worker, the scheduler, the asset build.
 - **CI/CD** — [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): tests on every push and pull request, deploy to your Cipi server from `main`.
 
 ### The demo account
@@ -61,7 +61,7 @@ The seeder creates one admin user:
 
 | Tool | Version |
 | --- | --- |
-| PHP | 8.3 or newer, with `pdo_mysql`, `mbstring`, `intl` |
+| PHP | 8.6 or newer, with `pdo_mysql`, `mbstring`, `intl` |
 | Composer | 2 |
 | Node.js | 22.18+ or 24 |
 | MariaDB | 10.11+ (or MySQL 8) |
@@ -129,7 +129,7 @@ Point `blog.example.com` (your domain) at the server, then:
 
 ```bash
 sudo cipi app create --user=blog --domain=blog.example.com \
-    --repository=https://github.com/cipi-sh/laravel-php.git \
+    --repository=https://github.com/cipi-sh/laravel-php.git --php=8.6 \
     --node-build='npm ci && npm run build'
 ```
 
@@ -139,9 +139,10 @@ sudo cipi app create --user=blog --domain=blog.example.com \
 | `--user=blog` | The app's name and its Linux user |
 | `--domain` | The domain Nginx answers on; it becomes `APP_URL` |
 | `--repository` | This repository. A public repository given by its `https://` address needs no deploy key. For your fork, use its SSH address (`git@github.com:you/laravel-php.git`) and add the deploy key Cipi prints (`sudo cipi deploy blog --key`) as a read-only key |
+| `--php=8.6` | The PHP the app runs on, the version `composer.json` asks for (8.6 or newer). Servers installed with Cipi 5.9.1 or later have it as their default; on an older one, `sudo cipi php install 8.6` first |
 | `--node-build` | The frontend build, run in every release before it goes live |
 
-Cipi creates the Linux user, a PHP-FPM pool of its own, a MariaDB database and user, a Valkey instance, the vhost, a queue worker, the scheduler's cron line and `~/shared/.env` with `APP_KEY`, `APP_URL`, `DB_*` already filled in. Add `--php=8.6` to choose the PHP version (the server's default otherwise).
+Cipi creates the Linux user, a PHP-FPM pool of its own, a MariaDB database and user, a Valkey instance, the vhost, a queue worker, the scheduler's cron line and `~/shared/.env` with `APP_KEY`, `APP_URL`, `DB_*` already filled in.
 
 **Save the summary**: the database password is shown once.
 
@@ -192,7 +193,7 @@ From a script, `sudo cipi app artisan blog user:password demo@cipi.sh --password
 
 ### 7. Server settings from `cipi.yml`
 
-[`cipi.yml`](cipi.yml) keeps this app's server settings in Git: PHP settings of the app, one queue worker, the scheduler, migrations and caches at every deploy, a database snapshot before each deploy and the frontend build.
+[`cipi.yml`](cipi.yml) keeps this app's server settings in Git: the PHP version (8.6) and settings of the app, one queue worker, the scheduler, migrations and caches at every deploy, a database snapshot before each deploy and the frontend build.
 
 ```bash
 sudo cipi yml validate blog
